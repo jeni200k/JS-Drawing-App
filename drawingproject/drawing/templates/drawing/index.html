@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drawing Application</title>
+
+    <style>
+        body {
+            background: #222;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h2 {
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px;
+        }
+
+        .tools {
+            background: white;
+            padding: 20px;
+            width: 200px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid black;
+        }
+
+        button {
+            padding: 10px;
+            margin-top: 10px;
+            width: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Drawing Application</h2>
+
+<div class="container">
+
+    <div class="tools">
+
+        <h3>Shapes</h3>
+
+        <select id="shape">
+            <option value="line">Line</option>
+            <option value="rectangle">Rectangle</option>
+            <option value="circle">Circle</option>
+        </select>
+
+        <br><br>
+
+        <input type="checkbox" id="fill">
+        <label>Fill Color</label>
+
+        <h3>Colors</h3>
+
+        <input type="color" id="color" value="#2196f3">
+
+        <h3>Brush Size</h3>
+
+        <input type="range" id="size"
+               min="1" max="20" value="3">
+
+        <button onclick="clearCanvas()">
+            Clear Canvas
+        </button>
+
+        <button onclick="saveCanvas()">
+            Save
+        </button>
+
+    </div>
+
+    <canvas id="myCanvas"
+            width="700"
+            height="500">
+    </canvas>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+let startX, startY;
+
+canvas.addEventListener("mousedown", function(e) {
+    startX = e.offsetX;
+    startY = e.offsetY;
+});
+
+canvas.addEventListener("mouseup", function(e) {
+
+    let endX = e.offsetX;
+    let endY = e.offsetY;
+
+    let shape = document.getElementById("shape").value;
+    let color = document.getElementById("color").value;
+    let fill = document.getElementById("fill").checked;
+    let size = document.getElementById("size").value;
+
+    ctx.beginPath();
+
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = size;
+
+    if (shape === "line") {
+
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+    }
+
+    else if (shape === "rectangle") {
+
+        if (fill) {
+            ctx.fillRect(startX, startY,
+                endX - startX, endY - startY);
+        }
+        else {
+            ctx.strokeRect(startX, startY,
+                endX - startX, endY - startY);
+        }
+
+    }
+
+    else if (shape === "circle") {
+
+        let radius = Math.sqrt(
+            Math.pow(endX - startX, 2) +
+            Math.pow(endY - startY, 2)
+        );
+
+        ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+
+        if (fill) {
+            ctx.fill();
+        }
+        else {
+            ctx.stroke();
+        }
+
+    }
+
+});
+
+function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function saveCanvas() {
+    let link = document.createElement("a");
+    link.download = "drawing.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+
+</script>
+
+</body>
+</html>
